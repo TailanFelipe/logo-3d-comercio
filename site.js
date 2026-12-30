@@ -12,16 +12,16 @@ Q('a.zap,a.zap-bt',a=>{a.href='https://wa.me/'+D.zap+'?text='+encodeURIComponent
 const CTA=document.querySelector('header [data-pedir]').textContent;
 
 document.body.insertAdjacentHTML('beforeend',`<div id="fx" hidden><button class="bt" id="vp"><span id="fq"></span><b id="ft"></b></button></div>
-<dialog id="de" aria-labelledby="dx"><div class="dt"><b id="dx">Antes de entrar</b></div><form class="fm" id="fm" novalidate>
+<dialog id="de" aria-labelledby="dx"><form class="fm" id="fm" novalidate><b id="dx">Oi! Como é o nome do seu comércio?</b><p>Preencha aqui e veja os exemplos.</p>
+<label>Nome do comércio<input id="cm" autocomplete="organization" maxlength="100"><span class="ev"></span></label>
 <label>Seu nome<input id="cn" autocomplete="given-name" maxlength="80"><span class="ev"></span></label>
 <label>Seu WhatsApp com DDD<input id="cf" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(87) 99999-9999"><span class="ev"></span></label>
-<label>Nome do comércio<input id="cm" autocomplete="organization" maxlength="100"><span class="ev"></span></label>
 <label class="mel" aria-hidden="true">Site<input id="ch" tabindex="-1" autocomplete="off"></label>
-<button class="bt" id="ok">Entrar na página</button><small>Guardamos seus dados para atender você e podemos chamar no seu WhatsApp. Se não quiser mais, é só avisar.</small></form></dialog>
+<button class="bt" id="ok">Ver os exemplos</button><small>Usamos seus dados só para atender você, e podemos chamar no seu WhatsApp.</small></form></dialog>
 <dialog id="dl" aria-labelledby="dn"><div class="dt"><b id="dn">Monte o seu pedido</b><button id="fe" type="button">Fechar</button></div><div id="op"></div><div id="dc" hidden><p id="dm"></p><button id="db">Completar o combo</button></div><div class="pf"><div class="to"><div><span>Total</span><small id="ec" hidden></small></div><b id="tt" aria-live="polite"></b></div><button class="bt" id="en">Pedir no WhatsApp</button></div></dialog>`);
 
 // entrada: a pessoa conta quem é antes de ver a página (só nome, comércio e número)
-const CP={nome:'cn',fone:'cf',comercio:'cm'},val=k=>$(CP[k]).value.trim(),
+const CP={comercio:'cm',nome:'cn',fone:'cf'},val=k=>$(CP[k]).value.trim(),
   dig=v=>{let d=v.replace(/\D/g,'').replace(/^0+/,'');return d.length>11&&d.startsWith('55')?d.slice(2):d},
   ERR={nome:v=>v.length>1?'':'Escreva o seu nome.',fone:v=>/^[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(dig(v))?'':'Confira o número com DDD.',comercio:v=>v.length>1?'':'Escreva o nome do comércio.'},
   checa=k=>{const e=$(CP[k]),m=ERR[k](val(k));e.setAttribute('aria-invalid',!!m);e.nextElementSibling.textContent=m;return!m};
