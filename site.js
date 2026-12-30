@@ -18,7 +18,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="fx" hidden><button class=
 <label>Seu WhatsApp com DDD<input id="cf" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(87) 99999-9999"><span class="ev"></span></label>
 <label class="mel" aria-hidden="true">Site<input id="ch" tabindex="-1" autocomplete="off"></label>
 <button class="bt" id="ok">Ver os exemplos</button><small>Usamos seus dados só para atender você, e podemos chamar no seu WhatsApp.</small></form></dialog>
-<dialog id="dl" aria-labelledby="dn"><div class="dt"><b id="dn">Monte o seu pedido</b><button id="fe" type="button">Fechar</button></div><div id="op"></div><div id="dc" hidden><p id="dm"></p><button id="db">Completar o combo</button></div><div class="pf"><div class="to"><div><span>Total</span><small id="ec" hidden></small></div><b id="tt" aria-live="polite"></b></div><button class="bt" id="en">Pedir no WhatsApp</button></div></dialog>`);
+<dialog id="dl" aria-labelledby="dn"><div class="dt"><b id="dn">Monte o seu pedido</b><button id="fe" type="button">Fechar</button></div><div id="op"></div><button id="mo" type="button" aria-expanded="false" aria-controls="ot">Ver outras opções</button><div id="ot" hidden></div><div id="dc" hidden><p id="dm"></p><button id="db">Completar o combo</button></div><div class="pf"><div class="to"><div><span>Total</span><small id="ec" hidden></small></div><b id="tt" aria-live="polite"></b></div><button class="bt" id="en">Pedir no WhatsApp</button></div></dialog>`);
 
 // entrada: a pessoa conta quem é antes de ver a página (só nome, comércio e número)
 const CP={comercio:'cm',nome:'cn',fone:'cf'},val=k=>$(CP[k]).value.trim(),
@@ -37,17 +37,26 @@ $('de').oncancel=e=>e.preventDefault();$('de').onclose=()=>{if(!EU)$('de').showM
 
 // pedido: começa com o produto da página e deixa somar os outros
 let C=[P];const dl=$('dl');
-const LI=K.map(i=>{const b=document.createElement('button'),p=D.produtos[i];b.className='it';b.innerHTML='<img alt="" width="64" height="64"><span><b></b><small></small></span><i></i><em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></em>';b.children[0].src='img/'+p.img+'.webp';b.querySelector('b').textContent=p.nome;b.querySelector('small').textContent=p.de;b.onclick=()=>muda(C.includes(i)?C.filter(k=>k!==i):[...C,i]);$('op').append(b);return[i,b]});
+// o produto da página aparece sozinho; os outros ficam em "outras opções", cada um com o vídeo que explica o que é
+const fechaV=x=>Q('.vp',d=>{if(d!==x&&!d.hidden){d.hidden=true;d.previousElementSibling.setAttribute('aria-expanded','false');d.firstElementChild?.pause()}});
+function linha(i,b){const l=document.createElement('div'),w=D.produtos[i].video;l.className='ln';l.append(b);
+  if(i!==P&&w){const a=document.createElement('button'),d=document.createElement('div');a.type='button';a.className='oq';a.setAttribute('aria-expanded','false');a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg><span></span>';a.lastChild.textContent=w.texto;d.className='vp';d.hidden=true;
+    a.onclick=()=>{const abre=d.hidden;fechaV(d);d.hidden=!abre;a.setAttribute('aria-expanded',abre);let v=d.firstElementChild;if(!abre)return v&&v.pause();
+      if(!v){v=document.createElement('video');v.src='img/'+w.arq+'.mp4';v.poster='img/'+w.arq+'.jpg';v.controls=true;v.playsInline=true;v.width=480;v.height=853;v.onplay=()=>so(v);SO.push(v);d.append(v)}
+      v.play().catch(()=>{});d.scrollIntoView({block:'center'})};l.append(a,d)}
+  $(i===P?'op':'ot').append(l)}
+let mais=false;const mostra=x=>{mais=x;$('ot').hidden=!x;$('mo').hidden=x;$('mo').setAttribute('aria-expanded',x);pinta()};
+const LI=K.map(i=>{const b=document.createElement('button'),p=D.produtos[i];b.className='it';b.innerHTML='<img alt="" width="64" height="64"><span><b></b><small></small></span><i></i><em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></em>';b.children[0].src='img/'+p.img+'.webp';b.querySelector('b').textContent=p.nome;b.querySelector('small').textContent=p.de;b.onclick=()=>muda(C.includes(i)?C.filter(k=>k!==i):[...C,i]);linha(i,b);return[i,b]});
 function muda(L){C=K.filter(i=>L.includes(i));pinta()}
 function pinta(){const t=soma(C),ch=cheio(C),c=D.combo.itens;for(const[i,b]of LI){const on=C.includes(i),v=preco(i,on?C:[...C,i]),f=cheio1(i);b.setAttribute('aria-pressed',on);b.children[2].innerHTML=(v<f?'<s>'+RT(f)+'</s>':'')+RT(v)}
-  $('tt').innerHTML=RH(t);$('ec').hidden=!(ch>t);$('ec').textContent='Você economiza '+RT(cent(ch-t));$('dc').hidden=!c.some(i=>C.includes(i))||c.every(i=>C.includes(i));$('en').disabled=!C.length;
+  $('tt').innerHTML=RH(t);$('ec').hidden=!(ch>t);$('ec').textContent='Você economiza '+RT(cent(ch-t));$('dc').hidden=!mais||!c.some(i=>C.includes(i))||c.every(i=>C.includes(i));$('en').disabled=!C.length;
   $('fq').textContent=C.length===1&&C[0]===P?CTA:'Ver meu pedido';$('ft').innerHTML=C.length?RH(t):''}
 $('dm').textContent='Leve logo, figurinhas e narração juntas e pague '+RT(D.combo.preco)+' em cada uma.';$('db').onclick=()=>muda([...C,...D.combo.itens]);
 $('en').onclick=()=>{if(window.fbq)fbq('track','Contact');const total=RT(soma(C));
   const u='https://wa.me/'+D.zap+'?text='+encodeURIComponent('Quero fazer este pedido:\n'+C.map(i=>'- '+D.produtos[i].nome+': '+RT(preco(i,C))).join('\n')+(C.includes('narracao')?'\nVoz da narração: '+VZ[VO]:'')+'\nTotal: '+total+'\n\nMeu nome: '+EU.nome+'\nComércio: '+EU.comercio);
   if(!window.open(u,'_blank'))location.href=u};
-const abrir=()=>{if(!C.length)muda([P]);if(!dl.open)dl.showModal()};
-$('vp').onclick=abrir;$('fe').onclick=()=>dl.close();dl.onclick=e=>{if(e.target===dl)dl.close()};Q('[data-pedir]',b=>b.onclick=abrir);pinta();
+const abrir=()=>{if(!C.length)muda([P]);if(!dl.open){mostra(C.some(i=>i!==P));dl.showModal()}};
+$('mo').onclick=()=>{mostra(true);$('ot').querySelector('button').focus({preventScroll:true});};dl.onclose=()=>fechaV();$('vp').onclick=abrir;$('fe').onclick=()=>dl.close();dl.onclick=e=>{if(e.target===dl)dl.close()};Q('[data-pedir]',b=>b.onclick=abrir);pinta();
 // barra fixa aparece quando o botão da hero sai da tela
 new IntersectionObserver(e=>$('fx').hidden=e[0].isIntersecting).observe(document.querySelector('header [data-pedir]'));
 
